@@ -6,7 +6,7 @@ import subprocess
 import pytest
 from datetime import datetime, timezone
 from pathlib import Path
-from sqlmodel import Session, SQLModel, create_engine, select
+from sqlmodel import Session, SQLModel, create_engine
 
 from dossier.models import (
     DocumentationLevel,
@@ -206,7 +206,7 @@ def _purge_test_projects():
     
     for pattern in test_patterns:
         try:
-            result = subprocess.run(
+            subprocess.run(
                 ["uv", "run", "dossier", "dev", "purge", "-p", pattern, "-y"],
                 capture_output=True,
                 timeout=30,

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import ClassVar, Optional
 
-from sqlmodel import Field, Relationship, SQLModel
+from sqlmodel import Field, SQLModel
 
 
 def utcnow() -> datetime:

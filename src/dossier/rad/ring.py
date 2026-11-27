@@ -36,7 +36,6 @@ from __future__ import annotations
 
 import time
 
-import math
 from typing import Any
 
 from textual.app import ComposeResult

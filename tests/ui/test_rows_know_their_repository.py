@@ -20,7 +20,7 @@ why. The other five key on database ids.
 from __future__ import annotations
 
 import pytest
-from sqlmodel import Session, SQLModel, create_engine, select
+from sqlmodel import Session, SQLModel, create_engine
 from textual.widgets import DataTable
 from textual.widgets._data_table import RowKey
 

@@ -10,7 +10,6 @@ only one that cannot be recovered afterwards.
 
 from __future__ import annotations
 
-import pytest
 
 from dossier.topology import UNMEASURED, as_mermaid, draw_flow
 

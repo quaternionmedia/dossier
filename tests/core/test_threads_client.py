@@ -9,7 +9,6 @@ count of zero and a count nobody took.
 from __future__ import annotations
 
 import httpx
-import pytest
 
 from dossier import threads as client
 

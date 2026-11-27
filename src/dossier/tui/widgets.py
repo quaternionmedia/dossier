@@ -20,49 +20,26 @@ change with a different risk.
 from typing import Callable, Optional
 
 from rich.markup import escape
-from sqlmodel import Session, select, or_, and_
-from textual import on, work
-from textual.app import App, ComposeResult
+from sqlmodel import select
+from textual import on
+from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Container, Horizontal, Vertical, VerticalScroll
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.reactive import reactive
 from textual.screen import ModalScreen
 from textual.widgets import (
     Button,
-    DataTable,
-    Footer,
-    Header,
-    Input,
     Label,
     ListItem,
-    ListView,
     Markdown,
     MarkdownViewer,
     ProgressBar,
     Rule,
-    Select,
     Static,
-    TabbedContent,
-    TabPane,
-    Tree,
 )
 from dossier.models import (
-    DeltaLink,
-    DeltaNote,
-    DeltaPhase,
     DocumentSection,
-    DocumentationLevel,
     Project,
-    ProjectBranch,
-    ProjectComponent,
-    ProjectContributor,
-    ProjectDependency,
-    ProjectDelta,
-    ProjectIssue,
-    ProjectLanguage,
-    ProjectPullRequest,
-    ProjectRelease,
-    ProjectVersion,
 )
 
 

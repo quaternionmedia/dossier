@@ -1,6 +1,5 @@
 """Tests for Dossier CLI."""
 
-import os
 import pytest
 import uuid
 from click.testing import CliRunner
