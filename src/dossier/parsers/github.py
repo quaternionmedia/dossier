@@ -12,6 +12,7 @@ import re
 import tempfile
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Callable, TypeVar, Generator
 from urllib.parse import urlparse
@@ -201,7 +202,12 @@ class GitHubRepo:
     is_fork: bool = False
     is_archived: bool = False
     is_private: bool = False
-    
+    # When the host last saw a push to any branch, and a change to the
+    # repository's own settings. A listing carries both; None where the host
+    # gave none, which for `pushed_at` is a repository nobody has pushed to.
+    pushed_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
     @property
     def full_name(self) -> str:
         """Return owner/name format."""
@@ -228,6 +234,33 @@ class GitHubRepo:
                 return cls(owner=path_parts[0], name=path_parts[1])
         
         raise ValueError(f"Unable to parse GitHub URL: {url}")
+
+
+def host_time(text: Optional[str]) -> Optional[datetime]:
+    """A timestamp as the host writes it, as an aware datetime, or None."""
+    if not text:
+        return None
+    try:
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def unchanged_since(repo: GitHubRepo, synced_at: Optional[datetime]) -> bool:
+    """Whether the host reports no push and no settings change after a sync.
+
+    False for a repository never synced, and for one whose listing carried no
+    `updated_at`: a sync is skipped only on what the host said. It cannot see
+    activity that moves neither timestamp, such as an issue opened or closed
+    with no push.
+    """
+    if synced_at is None or repo.updated_at is None:
+        return False
+    synced = synced_at if synced_at.tzinfo else synced_at.replace(tzinfo=timezone.utc)
+    if repo.pushed_at is not None and repo.pushed_at > synced:
+        return False
+    return repo.updated_at <= synced
 
 
 class GitHubClient:
@@ -608,6 +641,8 @@ class GitHubClient:
                         is_fork=item.get("fork", False),
                         is_archived=item.get("archived", False),
                         is_private=item.get("private", False),
+                        pushed_at=host_time(item.get("pushed_at")),
+                        updated_at=host_time(item.get("updated_at")),
                     )
                 )
             
@@ -668,6 +703,8 @@ class GitHubClient:
                         is_fork=item.get("fork", False),
                         is_archived=item.get("archived", False),
                         is_private=item.get("private", False),
+                        pushed_at=host_time(item.get("pushed_at")),
+                        updated_at=host_time(item.get("updated_at")),
                     )
                 )
             
