@@ -42,7 +42,7 @@ from dossier.models.schemas import (
     ProjectContributor,
     ProjectDependency,
 )
-from dossier.overview import Section, _ago, _age_days, _trim, owner_of
+from dossier.overview import Section, _ago, _age_days, _trim
 
 # Packages so widely declared that a shared one says nothing about two projects
 # being related. Listed rather than inferred from a count, because the cutoff

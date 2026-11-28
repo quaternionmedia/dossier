@@ -34,7 +34,6 @@ def test_run_tool_reports_an_unreachable_harness_rather_than_raising():
 
 
 def test_run_tool_names_the_invocation_it_started(monkeypatch):
-    import io
 
     class _Reply:
         def __enter__(self): return self

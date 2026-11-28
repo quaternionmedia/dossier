@@ -20,7 +20,6 @@ person did not press is the one failure a menu must not have.
 
 from __future__ import annotations
 
-import pytest
 
 from dossier.rad import numpad
 from dossier.rad.palette import resolve

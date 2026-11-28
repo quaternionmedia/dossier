@@ -385,7 +385,7 @@ def topology(kind: str = "delegation", subject: str = "", level: int = 2,
                                 + (f": {detail}" if detail else ""),
                         remedy=("`uv run qmcp threads index --write` builds an "
                                 "archive" if error.code == 404 else ""))
-    except Exception as error:                     # noqa: BLE001
+    except Exception:                     # noqa: BLE001
         return Topology(False, where,
                         problem=f"nothing is answering at {root}",
                         remedy="`uv run qm dashboard --start harness`")

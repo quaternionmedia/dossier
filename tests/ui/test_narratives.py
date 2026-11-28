@@ -46,7 +46,7 @@ from pathlib import Path
 import pytest
 
 from dossier import narratives, views
-from dossier.filmstrip import Frame, parse, unescape
+from dossier.filmstrip import parse, unescape
 
 
 # --- what the narratives declare ------------------------------------------------
@@ -213,7 +213,6 @@ async def test_a_step_whose_pane_never_fills_is_refused():
     not running the pane stays empty, which is the honest state of the machine
     -- and the frame is refused rather than published.
     """
-    from textual.widgets import TabbedContent
 
     from dossier.tui import DossierApp
 

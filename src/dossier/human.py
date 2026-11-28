@@ -219,7 +219,7 @@ def answer(request_id: str, response: str, by: str,
         return Answered(request_id=request_id, accepted=False,
                         answered_by=by, response=response,
                         detail=detail or f"the harness answered {error.code}")
-    except Exception as error:                         # noqa: BLE001
+    except Exception:                         # noqa: BLE001
         return Answered(request_id=request_id, accepted=False,
                         answered_by=by, response=response,
                         detail=f"nothing is answering at {root}")

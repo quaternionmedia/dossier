@@ -21,7 +21,7 @@ import pytest
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from dossier import harness
-from dossier.models.harness import HarnessInvocation, HarnessSnapshot
+from dossier.models.harness import HarnessInvocation
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 VECTORS = ROOT / "governance" / "qm" / "project-seed" / "harness-payload-vectors.json"
