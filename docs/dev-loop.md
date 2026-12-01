@@ -90,6 +90,9 @@ uv run dossier harness queue     # what is waiting on a person
 `dossier dev doctor --no-static` skips the checks that read source and need
 nothing running, when only the wiring is in question.
 
+`dossier status` reads every local service, in or out of this loop, and
+publishes the reading as a document: see [Local status](status.md).
+
 ## What it does not check
 
 - **That the harness has anything in it.** A reachable, correctly identified,

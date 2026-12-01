@@ -99,7 +99,7 @@ depth -- so it is never an item and no number contains it. Arrows and
 
 ## Outside the ring
 
-`dossier --help` reaches **84** leaf commands; **20**
+`dossier --help` reaches **85** leaf commands; **20**
 of them are named above beside the view they belong to. The rest are
 not menu items and are not meant to be: the ring is for what somebody
 does repeatedly, and a cell spent on a once-a-quarter migration is a
@@ -173,6 +173,7 @@ cell taken from something else.
   dossier projects show
   dossier serve
   dossier show
+  dossier status
   dossier test
   dossier trim
   dossier tui

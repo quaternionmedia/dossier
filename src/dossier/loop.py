@@ -94,6 +94,39 @@ PANEL = Service(
     required=False,
 )
 
+MAPS = Service(
+    role="maps",
+    repo="codecartographer",
+    env_var="CODECARTO_PORT",
+    default_port=CODECARTO_PORT,
+    title="codecarto",
+    start="uv run codecarto serve",
+    required=False,
+)
+
+VIDEO = Service(
+    role="video",
+    repo="alfred",
+    env_var="ALFRED_PORT",
+    default_port=1732,
+    title="Alfred API",
+    start="./al dev",
+    required=False,
+)
+
+MODELS = Service(
+    role="models",
+    repo="apothecary",
+    # apothecary reads no port variable; this one moves only where it is
+    # looked for. Its default is the port speech also defaults to, and the
+    # title is what tells the two apart.
+    env_var="APOTHECARY_PORT",
+    default_port=8000,
+    title="Apothecary API",
+    start="uv run apothecary serve",
+    required=False,
+)
+
 LOOP = (HARNESS, SPEECH, PANEL)
 """The harness is required; the other two are not.
 
@@ -101,6 +134,14 @@ LOOP = (HARNESS, SPEECH, PANEL)
 Speech is needed only to answer that queue by voice, and the panel only to
 read dossier over HTTP rather than in the terminal. Saying which is which
 keeps a doctor from reporting a working setup as broken.
+"""
+
+
+LOCAL = (HARNESS, MAPS, SPEECH, VIDEO, MODELS, PANEL)
+"""Every service that is deployed on one machine during development.
+
+`LOOP` is the subset the development loop is made of. `dossier status` reads
+all of these, and none of them is required for it to say something.
 """
 
 

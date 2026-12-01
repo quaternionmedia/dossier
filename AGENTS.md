@@ -310,6 +310,8 @@ writes a BOM). Hand-editing the page fails the suite.
 - `uv run dossier view owner/repo` — view docs in frogmouth (installed separately)
 - `uv run dossier dev doctor` — is the three-process loop wired, and is the
   database in use one the suite may purge
+- `uv run dossier status` — what is deployed on this machine and whether
+  each thing answers; `--json` prints the document (`docs/status.md`)
 - `uv run dossier dev status` — show database stats
 - `uv run dossier dev reset -y` — reset database (recreates schema)
 - `uv run dossier dev purge -p "test" -y` — purge test projects from database

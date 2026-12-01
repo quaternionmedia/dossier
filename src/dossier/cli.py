@@ -5749,3 +5749,55 @@ def topology_command(kind: str, subject: str, level: int, width: int,
     if drawn.channels_dropped:
         click.echo(f"this window cannot carry: "
                    f"{', '.join(drawn.channels_dropped)}")
+
+
+def _stdout_is_a_terminal() -> bool:
+    """Whether a page can be drawn, or the output is going to a pipe."""
+    return sys.stdout.isatty()
+
+
+@cli.command("status")
+@click.option("--json", "as_json", is_flag=True,
+              help="print the status document and exit")
+@click.option("--once", is_flag=True,
+              help="print the table once and exit, even on a terminal")
+@click.option("--timeout", default=None, type=float,
+              help="seconds to wait for each service")
+@click.option("--interval", default=5.0, show_default=True,
+              type=click.FloatRange(min=1.0),
+              help="seconds between readings on the terminal page")
+def status_command(as_json: bool, once: bool, timeout: Optional[float],
+                   interval: float) -> None:
+    """What is deployed on this machine, and whether each thing answers.
+
+    Each local service is asked one question, `GET /openapi.json` on
+    loopback, and is reported as reachable, unreachable or unreadable with
+    the address asked and a sentence. Nothing is started, stopped or written.
+
+    On a terminal this opens a page that reads again on an interval and on
+    `r`, and quits on `q`. Piped, or with `--once`, it prints the table once.
+    `--json` prints the document every other reader is given.
+
+    Exits zero whenever the reading was taken, whatever it found: a service
+    that is down is a row, not a failure of this command.
+    """
+    import json
+
+    from dossier import status, status_view
+
+    def take() -> dict:
+        if timeout is None:
+            return status.read()
+        return status.read(timeout=timeout)
+
+    if as_json:
+        click.echo(json.dumps(take(), indent=2))
+        return
+
+    if once or not _stdout_is_a_terminal():
+        click.echo(status_view.table(take()))
+        return
+
+    from dossier.status_page import StatusApp
+
+    StatusApp(source=take, interval=interval).run()
