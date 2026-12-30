@@ -98,7 +98,7 @@ def test_what_a_projects_dossier_says(client):
     kite, lantern = (client.get(f"/dossier/acme/{name}").json() for name in ("kite", "lantern"))
     assert carried("How many open issues does kite have?", kite["activity"]["open_issues"])
     assert carried("What version is lantern at?", lantern["project"]["version"])
-    assert carried("What does kite need to run?",
+    assert carried("Which packages does kite depend on?",
                    *(need["name"] for need in kite["dependencies"]["runtime"]))
     assert carried("Are there any open pull requests on lantern?",
                    lantern["activity"]["open_prs"])
