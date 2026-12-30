@@ -1,0 +1,48 @@
+{
+  "synced_at": "2026-03-02T09:00:00",
+  "projects": [
+    {
+      "name": "acme/kite",
+      "description": "Plans a kite's flight from the wind forecast",
+      "github_language": "Python",
+      "languages": {"Python": 88.0, "Shell": 12.0},
+      "dependencies": {"runtime": {"httpx": ">=0.28", "numpy": ">=2.0"}, "dev": {"pytest": ">=8"}},
+      "open_issues": ["The map is blank offline", "Gusts are ignored", "Add a tail length"],
+      "open_pull_requests": ["Read gusts from the forecast"],
+      "branches": ["main", "gusts"],
+      "contributors": ["maya", "theo"],
+      "versions": ["1.4.0", "1.3.2"],
+      "sections": {
+        "Install": "Run `uv sync`, then `uv run kite plan`. Python 3.13 is needed.",
+        "Wind": "The forecast is read every fifteen minutes. A gust over 40 km/h grounds the flight."
+      }
+    },
+    {
+      "name": "acme/lantern",
+      "description": "Controls the workshop's lamps",
+      "github_language": "Rust",
+      "languages": {"Rust": 100.0},
+      "dependencies": {"runtime": {"tokio": "1"}},
+      "open_issues": [],
+      "open_pull_requests": [],
+      "branches": ["main"],
+      "contributors": ["ines"],
+      "versions": ["0.2.0"],
+      "sections": {"Wiring": "Each lamp takes one channel, from 1 to 24."}
+    },
+    {
+      "name": "acme/old-press",
+      "description": "Drove the letterpress",
+      "github_language": "C",
+      "is_archived": true,
+      "languages": {"C": 100.0},
+      "dependencies": {},
+      "open_issues": ["The ink runs"],
+      "open_pull_requests": [],
+      "branches": ["main"],
+      "contributors": ["omar"],
+      "versions": ["3.0.1"],
+      "sections": {}
+    }
+  ]
+}
