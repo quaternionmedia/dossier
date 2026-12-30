@@ -229,3 +229,33 @@ class TestComponentsEndpoint:
         data = response.json()
         assert isinstance(data, list)
         assert len(data) >= 1
+
+
+class TestAProjectNamedOwnerAndRepository:
+    """A sync names a project `owner/repo`, and every route by name serves it."""
+
+    def test_it_is_read_by_that_name(self, client):
+        client.post("/projects", json={"name": "acme/kite"})
+        assert client.get("/projects/acme/kite").json()["name"] == "acme/kite"
+        assert client.get("/projects/acme%2Fkite").json()["name"] == "acme/kite"
+        assert client.get("/dossier/acme/kite").json()["project"]["name"] == "acme/kite"
+        assert client.get("/docs/acme/kite").json()["project_name"] == "acme/kite"
+
+    def test_its_components_are_kept_apart_from_it(self, client):
+        for name in ("acme/kite", "acme/tail"):
+            client.post("/projects", json={"name": name})
+        made = client.post("/projects/acme/kite/components?child_name=acme/tail")
+        assert made.status_code == 200
+        held = client.get("/projects/acme/kite/components").json()["components"]
+        assert [one["child_name"] for one in held] == ["acme/tail"]
+        assert client.put("/projects/acme/kite/components/acme/tail",
+                          json={"order": 3}).json()["order"] == 3
+        assert client.delete("/projects/acme/kite/components/acme/tail").status_code == 200
+        assert client.get("/projects/acme/kite/components").json()["components"] == []
+
+    def test_the_interactive_docs_are_still_served(self, client):
+        assert "swagger" in client.get("/docs").text.lower()
+
+    def test_a_name_nobody_registered_is_still_not_found(self, client):
+        assert client.get("/projects/acme/none").status_code == 404
+        assert client.get("/dossier/acme/none").status_code == 404
