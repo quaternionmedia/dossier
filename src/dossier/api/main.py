@@ -98,18 +98,7 @@ def create_project(project: Project) -> Project:
         return project
 
 
-@app.get("/projects/{project_name}", response_model=Project)
-def get_project(project_name: str) -> Project:
-    """Get project by name."""
-    with get_session() as session:
-        statement = select(Project).where(Project.name == project_name)
-        project = session.exec(statement).first()
-        if not project:
-            raise HTTPException(status_code=404, detail="Project not found")
-        return project
-
-
-@app.get("/docs/{project_name}", response_model=DocumentationResponse)
+@app.get("/docs/{project_name:path}", response_model=DocumentationResponse)
 def query_documentation(
     project_name: str,
     level: DocumentationLevel = Query(
@@ -419,7 +408,7 @@ class DossierResponse(BaseModel):
     links: Optional[dict] = None
 
 
-@app.get("/dossier/{project_name}", response_model=DossierResponse)
+@app.get("/dossier/{project_name:path}", response_model=DossierResponse)
 def get_project_dossier(
     project_name: str,
     include_docs: bool = Query(True, description="Include documentation overview"),
@@ -490,7 +479,7 @@ class ComponentUpdateRequest(BaseModel):
     order: Optional[int] = None
 
 
-@app.get("/projects/{project_name}/components", response_model=ComponentListResponse)
+@app.get("/projects/{project_name:path}/components", response_model=ComponentListResponse)
 def list_project_components(
     project_name: str,
     include_parents: bool = Query(False, description="Also list projects this is a component of"),
@@ -555,7 +544,7 @@ def list_project_components(
         )
 
 
-@app.post("/projects/{project_name}/components", response_model=ComponentInfo)
+@app.post("/projects/{project_name:path}/components", response_model=ComponentInfo)
 def add_project_component(
     project_name: str,
     child_name: str = Query(..., description="Name of the child/subproject"),
@@ -628,7 +617,7 @@ def add_project_component(
         )
 
 
-@app.put("/projects/{project_name}/components/{child_name}", response_model=ComponentInfo)
+@app.put("/projects/{project_name:path}/components/{child_name:path}", response_model=ComponentInfo)
 def update_project_component(
     project_name: str,
     child_name: str,
@@ -688,7 +677,7 @@ def update_project_component(
         )
 
 
-@app.delete("/projects/{project_name}/components/{child_name}")
+@app.delete("/projects/{project_name:path}/components/{child_name:path}")
 def remove_project_component(
     project_name: str,
     child_name: str,
@@ -736,6 +725,18 @@ def remove_project_component(
             "parent": project_name,
             "child": child_name,
         }
+
+
+# After the component routes: a name holds a slash, so this one would answer for them.
+@app.get("/projects/{project_name:path}", response_model=Project)
+def get_project(project_name: str) -> Project:
+    """Get project by name."""
+    with get_session() as session:
+        statement = select(Project).where(Project.name == project_name)
+        project = session.exec(statement).first()
+        if not project:
+            raise HTTPException(status_code=404, detail="Project not found")
+        return project
 
 
 @app.get("/components", response_model=list[ComponentInfo])
