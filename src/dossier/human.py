@@ -144,7 +144,7 @@ def waiting(base: str | None = None, limit: int = PAGE) -> Reading:
     somebody exported, and a queue is a thing that changes while you look at it.
     """
     root = (base or base_url()).rstrip("/")
-    where = f"{root}/v1/human/requests?status=pending&limit={limit}"
+    where = f"{root}/v1/human/requests?status=pending&oldest_first=true&limit={limit}"
 
     document, problem, remedy = _get(where)
     if document is None:
@@ -175,6 +175,42 @@ def waiting(base: str | None = None, limit: int = PAGE) -> Reading:
     return Reading(asks=tuple(asks), shown=len(asks),
                    total=int(total) if isinstance(total, int) else len(asks),
                    where=where)
+
+
+def tab_reading(base: str | None = None) -> tuple[Monitor, Reading]:
+    """What the Harness tab reads on each beat: the status, and a page of the queue.
+
+    A page and not one row, because the tab says how many are waiting.
+    """
+    return monitor(base), waiting(base)
+
+
+# How many waiting questions the Harness tab lists under its count.
+CONSOLE_ROWS = 5
+
+
+def console(reading: Reading, rows: int = CONSOLE_ROWS, asked: int = PAGE) -> str:
+    """The queue as the Harness tab shows it: how many wait, and the next few.
+
+    The first row is marked, because the tab's field answers it. A reading
+    that could not be made says why; it is never shown as an empty queue. A
+    page as long as was asked for may not be the whole queue, and says so.
+    """
+    if not reading.reachable:
+        return f"the queue was not read -- {reading.problem}"
+    if not reading.asks:
+        return "no question is waiting."
+
+    least = "at least " if reading.shown >= asked or reading.more else ""
+    lines = [f"{least}{reading.shown + reading.more} waiting, oldest first. "
+             "The field answers the first:"]
+    for index, ask in enumerate(reading.asks[:rows]):
+        options = f"  [{' / '.join(ask.options)}]" if ask.options else ""
+        lines.append(("> " if index == 0 else "  ") + ask.prompt + options)
+    rest = len(reading.asks) - rows
+    if rest > 0:
+        lines.append(f"  and {rest} more below these")
+    return "\n".join(lines)
 
 
 def answer(request_id: str, response: str, by: str,

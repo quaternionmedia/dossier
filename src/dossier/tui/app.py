@@ -4379,14 +4379,14 @@ class DossierApp(App):
         self._refresh_harness_live()
 
     # The pending request the answer field answers. Set by the live refresh from
-    # the oldest question the harness is holding; None when it is holding none.
+    # the oldest question the harness is holding, which is the first the tab
+    # lists; None when it is holding none.
     _harness_request = None
 
     @work(thread=True, exclusive=True, group="harness-live")
     def _refresh_harness_live(self) -> None:
         from dossier import human
-        status = human.monitor()
-        queue = human.waiting(limit=1)
+        status, queue = human.tab_reading()
         self.call_from_thread(self._harness_live_drawn, status, queue)
 
     def _harness_live_drawn(self, status, queue) -> None:
@@ -4402,13 +4402,10 @@ class DossierApp(App):
             status_line.update(
                 f"harness reachable -- {status.total} invocation(s): {by}"
                 + (f"  ·  {status.running} running" if status.running else ""))
+        from dossier import human
         ask = queue.asks[0] if getattr(queue, "asks", ()) else None
         self._harness_request = ask.id if ask else None
-        if ask:
-            options = f"  [{' / '.join(ask.options)}]" if ask.options else ""
-            question.update(f"waiting: {ask.prompt}{options}")
-        else:
-            question.update("no question is waiting.")
+        question.update(human.console(queue))
 
     # The monitoring heartbeat, alive only while the Harness tab is watched.
     _harness_poll_timer = None
