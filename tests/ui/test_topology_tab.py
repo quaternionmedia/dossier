@@ -277,7 +277,7 @@ async def test_enter_in_the_subject_field_draws(session, monkeypatch, until):
     Mutation: remove the `Input.Submitted` handler and this fails.
     """
     from dossier.tui.app import DossierApp
-    from textual.widgets import Input, Static
+    from textual.widgets import Input
 
     asked = []
 

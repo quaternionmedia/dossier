@@ -143,7 +143,6 @@ def test_an_unreachable_archive_is_a_row_with_a_reason(monkeypatch):
     """
     import httpx
 
-    from dossier import threads
 
     real = httpx.Client
 

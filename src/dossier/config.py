@@ -4,7 +4,7 @@ Handles persistent settings stored in ~/.dossier/config.json
 """
 
 import json
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Optional
 

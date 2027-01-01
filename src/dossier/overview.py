@@ -32,7 +32,7 @@ can see how old the whole picture is before reading any number in it.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any, Sequence
 
@@ -46,7 +46,6 @@ from dossier.models.schemas import (
     ProjectBranch,
     ProjectContributor,
     ProjectDelta,
-    ProjectDependency,
     ProjectIssue,
     ProjectLanguage,
     ProjectPullRequest,

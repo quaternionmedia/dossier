@@ -33,7 +33,6 @@ from sqlalchemy import func
 from sqlmodel import select
 
 from dossier.models.schemas import (
-    DeltaPhase,
     Project,
     ProjectBranch,
     ProjectContributor,

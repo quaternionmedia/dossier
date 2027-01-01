@@ -14,7 +14,6 @@ import pytest
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from dossier.maintenance import (
-    PurgePlan,
     backup,
     purge_other_owners,
     timestamped_name,
@@ -145,7 +144,7 @@ def test_the_backup_name_is_stamped_and_sits_beside_the_source():
 
 @pytest.fixture()
 def delta_session():
-    from dossier.models.schemas import DeltaPhase, ProjectDelta, ProjectPullRequest
+    from dossier.models.schemas import ProjectDelta, ProjectPullRequest
 
     engine = create_engine("sqlite://")
     SQLModel.metadata.create_all(engine)

@@ -5,7 +5,7 @@ declared. That is unrelated drift, and a migration that quietly removes an
 index is one nobody can review, so only the two new tables are here.
 """
 
-from typing import Sequence, Union
+from typing import Union
 
 from alembic import op
 import sqlalchemy as sa

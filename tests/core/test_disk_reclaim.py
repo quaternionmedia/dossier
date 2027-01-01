@@ -20,8 +20,6 @@ developer's real caches -- that is a test nobody runs twice.
 
 from __future__ import annotations
 
-import json
-import sys
 from pathlib import Path
 
 import pytest
@@ -351,7 +349,6 @@ def test_a_gap_in_the_chain_is_flagged_rather_than_hidden(
 
 
 def test_composing_across_machines_is_refused(session, tmp_path: Path) -> None:
-    from dossier.models import DiskSnapshot
 
     for machine, day in (("laptop", 10), ("laptop", 11), ("tower", 12), ("tower", 13)):
         disk_store.load_document(

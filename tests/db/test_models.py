@@ -1,6 +1,5 @@
 """Tests for Dossier data models."""
 
-import pytest
 from dossier.models import (
     DocumentationLevel,
     DocumentSection,

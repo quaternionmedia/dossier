@@ -12,7 +12,6 @@ from sqlmodel import Session, SQLModel, create_engine, select
 
 from dossier.models import (
     DocumentationLevel,
-    DocumentationQuery,
     DocumentationResponse,
     DocumentSection,
     Project,

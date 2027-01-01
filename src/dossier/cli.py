@@ -1999,7 +1999,6 @@ def _sync_repos_batch(
         Tuple of (synced_count, failed_count, skipped_count, was_rate_limited)
     """
     from dossier.parsers import GitHubClient
-    from dossier.parsers.github import BatchResult
     from dossier.models import utcnow
     import time
     
@@ -3008,7 +3007,6 @@ def dev_seed(example: bool) -> None:
     
     Creates sample projects and documentation for development.
     """
-    from dossier.models import utcnow
     
     with get_session() as session:
         if example:
@@ -3257,7 +3255,6 @@ def db_upgrade(revision: str) -> None:
         dossier db upgrade +1        # Apply next migration only
     """
     from alembic import command
-    from alembic.config import Config
     
     alembic_cfg = _alembic_config()
     click.echo(f"🔄 Upgrading database to {revision}...")
@@ -3283,7 +3280,6 @@ def db_downgrade(revision: str) -> None:
         dossier db downgrade base    # Rollback all migrations
     """
     from alembic import command
-    from alembic.config import Config
     
     alembic_cfg = _alembic_config()
     click.echo(f"🔄 Downgrading database to {revision}...")
@@ -3300,7 +3296,6 @@ def db_downgrade(revision: str) -> None:
 def db_current() -> None:
     """Show current database revision."""
     from alembic import command
-    from alembic.config import Config
     
     alembic_cfg = _alembic_config()
     click.echo("📊 Current database revision:")
@@ -3312,7 +3307,6 @@ def db_current() -> None:
 def db_history(verbose: bool) -> None:
     """Show migration history."""
     from alembic import command
-    from alembic.config import Config
     
     alembic_cfg = _alembic_config()
     click.echo("📜 Migration history:")
@@ -3332,7 +3326,6 @@ def db_revision(message: str, autogenerate: bool) -> None:
         dossier db revision "add index" -a   # Auto-detect changes
     """
     from alembic import command
-    from alembic.config import Config
     
     alembic_cfg = _alembic_config()
     click.echo(f"📝 Creating migration: {message}")
@@ -3357,7 +3350,6 @@ def db_stamp(revision: str) -> None:
         dossier db stamp 001_init   # Mark specific revision
     """
     from alembic import command
-    from alembic.config import Config
     
     alembic_cfg = _alembic_config()
     click.echo(f"🔖 Stamping database with {revision}...")
@@ -3663,7 +3655,6 @@ def export_dossier(
         dossier export dossier myproject -o myproject.dossier
     """
     from pathlib import Path
-    from dossier.dossier_file import export_dossier_yaml
     
     with get_session() as session:
         project = session.exec(

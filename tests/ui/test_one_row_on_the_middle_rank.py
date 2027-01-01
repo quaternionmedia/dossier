@@ -23,7 +23,6 @@ from pathlib import Path
 
 import pytest
 from sqlmodel import Session, SQLModel, create_engine
-from textual.widgets import Button
 
 from dossier.tui.app import DossierApp
 

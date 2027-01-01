@@ -8,7 +8,7 @@ visibility was never synced reads false, which the overview treats
 conservatively as public-until-known.
 """
 
-from typing import Sequence, Union
+from typing import Union
 
 from alembic import op
 import sqlalchemy as sa

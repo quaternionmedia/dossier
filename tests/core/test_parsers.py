@@ -2,7 +2,7 @@
 
 import pytest
 from dossier.models import DocumentationLevel
-from dossier.parsers import BaseParser, MarkdownParser, ParserRegistry
+from dossier.parsers import MarkdownParser, ParserRegistry
 from pathlib import Path
 
 

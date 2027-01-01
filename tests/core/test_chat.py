@@ -9,7 +9,6 @@ under test, not the words.
 
 from __future__ import annotations
 
-import json
 
 import pytest
 

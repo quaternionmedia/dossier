@@ -14,7 +14,6 @@ fraction. The difference is deliberate and asserted.
 
 from __future__ import annotations
 
-import asyncio
 
 import pytest
 from sqlmodel import Session, SQLModel, create_engine

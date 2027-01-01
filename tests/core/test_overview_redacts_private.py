@@ -87,7 +87,7 @@ def test_a_private_name_is_redacted_as_a_token_prefix_but_not_as_a_suffix():
     `overview._redact_private` and the prefix assertion fails; widen the left
     boundary to allow `-` and the suffix assertion fails.
     """
-    from dossier.overview import Cell, OrgOverview, Section
+    from dossier.overview import OrgOverview, Section
 
     session = _session()
     session.add(Project(name="factorio-server",

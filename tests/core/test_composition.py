@@ -8,7 +8,6 @@ project-management tool normally provides, and each is a place it starts lying.
 
 from __future__ import annotations
 
-import pytest
 
 from dossier.composition import (
     DEPTH,

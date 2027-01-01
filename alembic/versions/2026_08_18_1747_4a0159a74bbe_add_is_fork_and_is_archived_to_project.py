@@ -9,7 +9,7 @@ Both columns are NOT NULL with a server default: the table already has rows,
 and a NOT NULL column added without one fails on every existing row.
 """
 
-from typing import Sequence, Union
+from typing import Union
 
 from alembic import op
 import sqlalchemy as sa

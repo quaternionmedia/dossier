@@ -28,7 +28,7 @@ the right order. It records what it is told to record.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
@@ -237,7 +237,6 @@ async def tour_frames(narrative: Narrative, size: tuple[int, int] = TERMINAL
     screen -- the defect that published thirty-three pictures of one tab under
     eleven names.
     """
-    from textual.widgets import TabbedContent
 
     from dossier.tui import DossierApp
 

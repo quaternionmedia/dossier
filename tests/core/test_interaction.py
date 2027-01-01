@@ -270,7 +270,7 @@ def test_the_fallback_palette_answers_every_role_rad_does():
 
     Mutation: drop a role from the fallback and this fails.
     """
-    from dossier.palette import _FALLBACK_ROLES, rad_is_present, roles
+    from dossier.palette import _FALLBACK_ROLES, rad_is_present
 
     if not rad_is_present():
         pytest.skip("rad is not installed, so there is nothing to compare")

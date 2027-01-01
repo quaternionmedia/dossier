@@ -10,7 +10,6 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-import pytest
 from sqlmodel import Session, SQLModel, create_engine
 
 from dossier import health

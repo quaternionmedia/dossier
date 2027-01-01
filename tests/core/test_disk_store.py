@@ -25,14 +25,14 @@ from tests.disk_documents import (  # noqa: F401
 
 import ast
 import json
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 from sqlmodel import Session, SQLModel, create_engine
 
 from dossier import disk_store
-from dossier.models import DiskSnapshot, DiskTarget, DiskVolume
+from dossier.models import DiskTarget, DiskVolume
 
 
 @pytest.fixture

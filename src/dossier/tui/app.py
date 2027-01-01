@@ -1,8 +1,6 @@
 """Main Dossier TUI application."""
 
-from datetime import datetime
-from functools import lru_cache
-from typing import Callable, Optional
+from typing import Optional
 
 from sqlmodel import Session, select, or_, and_
 from textual import on, work
@@ -18,11 +16,7 @@ from textual.widgets import (
     Header,
     Input,
     Label,
-    ListItem,
-    ListView,
     Markdown,
-    MarkdownViewer,
-    ProgressBar,
     Rule,
     Select,
     Static,
@@ -36,7 +30,6 @@ from dossier.models import (
     DeltaNote,
     DeltaPhase,
     DocumentSection,
-    DocumentationLevel,
     Project,
     ProjectBranch,
     ProjectComponent,
@@ -95,7 +88,6 @@ from dossier.tui.widgets import (ChatScreen, ContentViewerScreen, DraggableSplit
                                   SyncStatusWidget, WorkProgress)
 from dossier.facets import (BY_KEY as FACET_BY_KEY,
                             BY_TAB as FACET_BY_TAB,
-                            BY_TITLE as FACET_BY_TITLE,
                             only_on)
 from dossier.tui.intersections_panel import IntersectionsPanel
 
@@ -1925,7 +1917,6 @@ class DossierApp(App):
             return
         from dossier.tui.delta_board import (CLOSED_PHASES, group_by_phase,
                                              label_for)
-        from dossier.models.schemas import DeltaPhase
 
         with self.session_factory() as session:
             deltas = list(session.exec(
@@ -6122,7 +6113,6 @@ class DossierApp(App):
     def _show_doc_viewer(self, nav_data: dict) -> None:
         """Show documentation content in the viewer."""
         title = nav_data.get("title", "Documentation")
-        source_file = nav_data.get("source_file")
         project_id = nav_data.get("project_id")
         url = nav_data.get("url")
         
@@ -6897,8 +6887,6 @@ class DossierApp(App):
         """Create or find a language project and link it to the current project."""
         lang_name = nav_data.get("name")
         parent_project_id = nav_data.get("project_id")
-        owner = nav_data.get("owner")
-        repo = nav_data.get("repo")
         
         if not lang_name or not parent_project_id:
             return
@@ -6955,8 +6943,6 @@ class DossierApp(App):
         dep_name = nav_data.get("name")
         version = nav_data.get("version")
         parent_project_id = nav_data.get("project_id")
-        owner = nav_data.get("owner")
-        repo = nav_data.get("repo")
         
         if not dep_name or not parent_project_id:
             return
@@ -7136,7 +7122,6 @@ class DossierApp(App):
     def _link_version_project(self, nav_data: dict) -> None:
         """Create or find a version project and link it to the current project."""
         version = nav_data.get("version")
-        tag_name = nav_data.get("tag_name", version)
         parent_project_id = nav_data.get("project_id")
         url = nav_data.get("url")
         owner = nav_data.get("owner")
@@ -7261,7 +7246,6 @@ class DossierApp(App):
         """Create or find an issue project and link it to the current project."""
         number = nav_data.get("number")
         title = nav_data.get("title", "")
-        state = nav_data.get("state", "open")
         parent_project_id = nav_data.get("project_id")
         url = nav_data.get("url")
         owner = nav_data.get("owner")
@@ -8083,13 +8067,13 @@ class DossierApp(App):
                     )
                 
                 with GitHubClient(token) as client:
-                    contributors = client.get_contributors(project.github_owner, project.github_repo)
-                    issues = client.get_issues(project.github_owner, project.github_repo, state="all")
-                    languages = client.get_languages(project.github_owner, project.github_repo)
-                    dependencies = client.get_dependencies(project.github_owner, project.github_repo)
-                    branches = client.get_branches(project.github_owner, project.github_repo)
-                    prs = client.get_pull_requests(project.github_owner, project.github_repo, state="all")
-                    releases = client.get_releases(project.github_owner, project.github_repo)
+                    client.get_contributors(project.github_owner, project.github_repo)
+                    client.get_issues(project.github_owner, project.github_repo, state="all")
+                    client.get_languages(project.github_owner, project.github_repo)
+                    client.get_dependencies(project.github_owner, project.github_repo)
+                    client.get_branches(project.github_owner, project.github_repo)
+                    client.get_pull_requests(project.github_owner, project.github_repo, state="all")
+                    client.get_releases(project.github_owner, project.github_repo)
                 
                 with self.session_factory() as session:
                     from datetime import datetime, timezone
@@ -8590,7 +8574,6 @@ class DossierApp(App):
     def add_from_github(self, url: str) -> None:
         """Add a project from GitHub URL."""
         from dossier.parsers import GitHubParser, GitHubClient
-        from dossier.parsers.github import GitHubRepo
         import os
         
         token = os.environ.get("GITHUB_TOKEN")
@@ -10024,18 +10007,15 @@ Set `GITHUB_TOKEN` environment variable for:
         """Show settings overlay with theme selection and app info."""
         import platform
         import sys
-        from pathlib import Path
         
         from textual.screen import ModalScreen
-        from textual.widgets import Button, RadioButton, RadioSet, Switch, Input
+        from textual.widgets import Button, RadioButton, RadioSet, Input
         from textual.containers import Vertical, Horizontal, VerticalScroll
         
         from dossier import __version__
         from dossier.config import (
-            DossierConfig, 
             AVAILABLE_THEMES, 
             AVAILABLE_TABS,
-            TREE_DENSITY_OPTIONS,
             EXPORT_FORMAT_OPTIONS,
         )
         

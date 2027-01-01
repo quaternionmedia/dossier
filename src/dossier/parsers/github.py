@@ -9,16 +9,15 @@ This module provides functionality to:
 
 import base64
 import re
-import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional, Callable, TypeVar, Generator
+from typing import Optional, TypeVar
 from urllib.parse import urlparse
 
 import httpx
 
-from dossier.models import DocumentationLevel, DocumentSection
+from dossier.models import DocumentSection
 from dossier.parsers.base import MarkdownParser
 
 
@@ -1037,7 +1036,7 @@ class GitHubClient:
                             # Parse ISO date string to datetime
                             date_str = author_info.get("date")
                             if date_str:
-                                from datetime import datetime, timezone
+                                from datetime import datetime
                                 try:
                                     # GitHub returns ISO format: 2024-01-15T10:30:00Z
                                     commit_date = datetime.fromisoformat(date_str.replace("Z", "+00:00"))

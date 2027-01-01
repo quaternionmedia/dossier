@@ -624,7 +624,6 @@ class TestTUIScreenshotsParameterized:
     ) -> None:
         """Capture screenshot of each tab at each resolution."""
         from dossier.tui import DossierApp
-        from textual.widgets import TabbedContent
         
         app = DossierApp()
         async with app.run_test(size=size) as pilot:
