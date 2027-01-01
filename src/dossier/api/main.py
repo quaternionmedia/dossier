@@ -80,6 +80,19 @@ def health_check() -> dict:
     return {"status": "healthy"}
 
 
+@app.get("/status/local")
+def local_status() -> dict:
+    """What is deployed on this machine, and whether each thing answers.
+
+    The document `dossier status --json` prints, taken at the moment of the
+    request. Its shape is `dossier.status.SCHEMA`, written down in
+    `docs/status.md`.
+    """
+    from dossier import status
+
+    return status.read()
+
+
 @app.get("/projects", response_model=list[Project])
 def list_projects() -> list[Project]:
     """List all registered projects."""
