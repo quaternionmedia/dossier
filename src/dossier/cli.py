@@ -1982,6 +1982,15 @@ def github_info(repo_url: str, token: Optional[str]) -> None:
                 click.echo(f"    ... and {len(docs) - 5} more")
 
 
+def _named(repos: list, names: tuple[str, ...]) -> tuple[list, list[str]]:
+    """The repositories with these names, compared without case, and the names
+    that matched none."""
+    wanted = {name.lower() for name in names}
+    kept = [repo for repo in repos if repo.name.lower() in wanted]
+    found = {repo.name.lower() for repo in kept}
+    return kept, [name for name in names if name.lower() not in found]
+
+
 def _sync_repos_batch(
     repos: list,
     token: Optional[str],
@@ -2003,11 +2012,14 @@ def _sync_repos_batch(
     from dossier.models import utcnow
     import time
     
+    from dossier.parsers.github import unchanged_since
+
     synced = 0
     failed = 0
     skipped = 0
+    unchanged = 0
     rate_limited = False
-    
+
     total = len(repos)
     
     with GitHubClient(token, respect_rate_limit=True) as client:
@@ -2055,6 +2067,12 @@ def _sync_repos_batch(
                         if age < timedelta(hours=1):
                             click.echo(click.style(" ⏭ skipped (recently synced)", fg="cyan"))
                             skipped += 1
+                            continue
+                        if unchanged_since(repo, last_synced):
+                            click.echo(click.style(
+                                " ⏭ skipped (unchanged on the host since its sync)", fg="cyan"))
+                            skipped += 1
+                            unchanged += 1
                             continue
                     
                     try:
@@ -2319,7 +2337,10 @@ def _sync_repos_batch(
                             time.sleep(wait_time)
                     else:
                         time.sleep(delay_between_batches)
-    
+
+    if unchanged:
+        click.echo(f"\n{unchanged} of {total} unchanged on the host since their sync; "
+                   f"--force syncs them anyway")
     return synced, failed, skipped, rate_limited
 
 
@@ -2352,6 +2373,9 @@ def github_sync_user(
     - Automatic retry on transient errors
     - Rate limit detection and waiting
     - Skip recently synced repos (use --force to override)
+    - Skip a repo the host reports no push to and no settings change in
+      since its sync (use --force to override). An issue opened or closed
+      with no push moves neither, so --force is what reads those
     - Resume capability (just run again to continue)
     
     Examples:
@@ -2432,6 +2456,8 @@ def github_sync_user(
 @click.option("--parent", "-p", help="Parent project to add repos as subcomponents")
 @click.option("--limit", "-l", default=0, help="Max repos to sync (0 = all)")
 @click.option("--language", help="Filter by programming language")
+@click.option("--repo", "only", multiple=True, metavar="NAME",
+              help="Sync only this repository of the organization; repeatable")
 @click.option("--no-docs", is_flag=True, help="Skip parsing docs/ folder")
 @click.option("--batch-size", "-b", default=5, help="Repos per batch (default: 5)")
 @click.option("--force", "-f", is_flag=True, help="Force re-sync even if recently synced")
@@ -2441,6 +2467,7 @@ def github_sync_org(
     parent: Optional[str],
     limit: int,
     language: Optional[str],
+    only: tuple[str, ...],
     no_docs: bool,
     batch_size: int,
     force: bool,
@@ -2453,12 +2480,16 @@ def github_sync_org(
     - Automatic retry on transient errors
     - Rate limit detection and waiting
     - Skip recently synced repos (use --force to override)
+    - Skip a repo the host reports no push to and no settings change in
+      since its sync (use --force to override). An issue opened or closed
+      with no push moves neither, so --force is what reads those
     - Resume capability (just run again to continue)
     
     Examples:
         dossier github sync-org microsoft --limit 10
         dossier github sync-org astral-sh --batch-size 3
         dossier github sync-org myorg --language python --force
+        dossier github sync-org myorg --repo one --repo another
     """
     from dossier.parsers import GitHubClient
     
@@ -2488,9 +2519,14 @@ def github_sync_org(
             except Exception as e:
                 click.echo(f"Error fetching repositories: {e}", err=True)
                 raise SystemExit(1)
-        
+
         # Apply filters
         original_count = len(repos)
+        if only:
+            repos, absent = _named(repos, only)
+            if absent:
+                click.echo(f"Not in {org}: {', '.join(absent)}", err=True)
+                raise SystemExit(1)
         if language:
             repos = [r for r in repos if r.language and r.language.lower() == language.lower()]
         if limit > 0:

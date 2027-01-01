@@ -437,7 +437,14 @@ class BatchResult:
 Configuration:
 - `--batch-size` - Repos per batch (default: 5)
 - `--batch-delay` - Seconds between batches (default: 2)
-- `--force` - Ignore "recently synced" check
+- `--force` - Ignore the "recently synced" and "unchanged on the host" checks
+- `--repo NAME` - On `sync-org`, sync only this repository; repeatable
+
+A repository is skipped when it was synced within the hour, or when the
+organisation's listing reports no push to it and no settings change in it
+since its sync. The listing is the calls the sync makes anyway, so the skip
+costs none. It cannot see activity that moves neither timestamp, such as an
+issue opened or closed with no push; `--force` reads those.
 
 ```python
 async def _sync_repos_batch(repos, batch_size, batch_delay, force):
